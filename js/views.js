@@ -87,6 +87,10 @@ function attemptLine(word) {
   return `<p class="attempt">答對 ${word.correct} · 答錯 ${word.wrong}</p>`;
 }
 
+export function renderTopbar(vm) {
+  return topbar(vm);
+}
+
 function topbar(vm) {
   return `<header class="topbar">
     <a class="brand" href="#/">
@@ -133,6 +137,26 @@ function statChips(vm) {
   </ul>`;
 }
 
+function dialogueEntry(vm) {
+  const cards = (vm.dialogueList || []).map((item) => `<a class="mode-card" href="#/dialogue/${escapeHtml(item.id)}">
+      <span class="mode-index">話</span>
+      <span>
+        <strong>${escapeHtml(item.title)}</strong>
+        <small>${escapeHtml(item.parts)}</small>
+      </span>
+    </a>`).join("");
+  const body = cards
+    ? `<div class="mode-grid">${cards}</div>`
+    : `<p class="empty">${vm.dialogueError ? escapeHtml(vm.dialogueError) : "還沒有情境。"}</p>`;
+  return `<section class="stack" aria-label="情境對話">
+    <div class="hero">
+      <h2>情境對話</h2>
+      <p class="lede">照情境讀對話、扮演角色，並練該情境的單字和句型。</p>
+    </div>
+    ${body}
+  </section>`;
+}
+
 function renderHome(vm) {
   const modes = ["cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz"];
   const cards = modes.map((mode, index) => {
@@ -151,7 +175,7 @@ function renderHome(vm) {
     <section class="hero">
       <p class="eyebrow">${escapeHtml(vm.eyebrow)}</p>
       <h1>今天想怎麼練？</h1>
-      <p class="lede">字卡、選擇題、拼字、聽音和例句填空，也可以練片語。紀錄只留在這台裝置。</p>
+      <p class="lede">字卡、選擇題、拼字、聽音和例句填空，也可以練片語或情境對話。紀錄只留在這台裝置。</p>
     </section>
     <section class="panel stack">
       ${unitSelect(vm)}
@@ -162,9 +186,10 @@ function renderHome(vm) {
       ${statChips(vm)}
     </section>
     <section class="mode-grid" aria-label="練習模式">${cards}</section>
+    ${dialogueEntry(vm)}
     <section class="panel quiet">
       <h2>練習紀錄</h2>
-      <p>答對、答錯和不熟清單都存在瀏覽器的 localStorage，單字和片語分開記。換裝置或清除網站資料後就會消失。</p>
+      <p>答對、答錯和不熟清單都存在瀏覽器的 localStorage，單字和片語分開記。情境對話另外存在自己的紀錄裡。換裝置或清除網站資料後就會消失。</p>
       <button type="button" class="btn btn-danger" data-action="open-reset">清除練習紀錄</button>
     </section>
     <p class="footnote">單字例句與用法筆記是自編的。片語的英文和中文依片語表。</p>

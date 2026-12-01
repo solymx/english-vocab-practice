@@ -1,25 +1,37 @@
 import { splitExample } from "./cloze.js";
 import { loadCatalog } from "./data.js";
+import { dialogueSteps, loadDialogues } from "./dialogue-data.js";
+import { renderDialogueRoute } from "./dialogue-view.js";
 import { buildChoices, gradeTyped, matchesQuery, shuffle } from "./logic.js";
 import {
+  dialogueDirection,
+  dialogueScene,
+  dialogueShowZh,
+  getDialogueTermStat,
   getPhraseStat,
   getWordStat,
+  isDialogueTermMarked,
   isMarked,
   isPhraseMarked,
   isPhraseReview,
   isReviewWord,
   loadPrefs,
   recordAnswer,
+  recordDialogueTerm,
   recordPhraseAnswer,
   resetProgress,
+  saveDialogueScene,
   savePrefs,
+  setDialogueDirection,
+  setDialogueShowZh,
   summarize,
+  toggleDialogueTermMarked,
   toggleMarked,
   togglePhraseMarked,
 } from "./progress.js";
-import { SPEECH_FALLBACK, cancelSpeech, isSpeechSupported, primeVoices, speak } from "./speech.js";
+import { SPEECH_FALLBACK, cancelSpeech, isSpeechSupported, primeVoices, speak, speakSequence } from "./speech.js";
 import { escapeHtml } from "./html.js";
-import { modeName, renderApp, renderEntries } from "./views.js";
+import { modeName, renderApp, renderEntries, renderTopbar } from "./views.js";
 
 const PRACTICE_MODES = ["cards", "quiz", "spell", "listen", "cloze", "phrase-cards", "phrase-quiz"];
 const PHRASE_MODES = new Set(["phrase-cards", "phrase-quiz"]);
@@ -27,6 +39,15 @@ const app = document.querySelector("#app");
 
 const state = {
   units: [],
+  dialogues: [],
+  dialogueError: "",
+  dialogueId: "",
+  dialogueView: "read",
+  playingAll: false,
+  roleId: "",
+  roleLine: 0,
+  roleRevealed: false,
+  termSession: null,
   prefs: loadPrefs(),
   route: "home",
   query: "",
@@ -117,6 +138,12 @@ function buildVm() {
     listWords: state.route === "list" ? listWords() : [],
     dialog: state.dialog,
     session: session ? presentSession(session) : null,
+    dialogueList: state.dialogues.map((item) => ({
+      id: item.id,
+      title: item.title,
+      parts: item.parts.map((part) => part.zh).join("、"),
+    })),
+    dialogueError: state.dialogueError,
   };
 }
 
@@ -161,13 +188,25 @@ function choiceState(session, id) {
   return "is-dim";
 }
 
+function pageTitle() {
+  if (state.route === "dialogues") return "情境對話 · 英文單字練習";
+  if (state.route === "dialogue") {
+    const scene = currentDialogue();
+    return `${scene ? scene.title : "情境對話"} · 英文單字練習`;
+  }
+  return state.route === "home" ? "英文單字練習" : `${modeName(state.route)} · 英文單字練習`;
+}
+
 function render({ keepScroll = false } = {}) {
   const y = keepScroll ? window.scrollY : 0;
   const activeId = document.activeElement?.id;
   const selectionStart = document.activeElement?.selectionStart;
   const selectionEnd = document.activeElement?.selectionEnd;
-  app.innerHTML = renderApp(buildVm());
-  document.title = state.route === "home" ? "英文單字練習" : `${modeName(state.route)} · 英文單字練習`;
+  const vm = buildVm();
+  app.innerHTML = isDialogueRoute(state.route)
+    ? renderDialogueRoute(dialogueModel(vm))
+    : renderApp(vm);
+  document.title = pageTitle();
   if (keepScroll) window.scrollTo(0, y);
   else window.scrollTo(0, 0);
   if (keepScroll && activeId) {
@@ -204,11 +243,24 @@ function announce(text) {
   if (live) live.textContent = text;
 }
 
-function currentRoute() {
+function readHash() {
   const raw = location.hash.replace(/^#\/?/, "");
-  const known = new Set(["", "cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz"]);
-  if (!known.has(raw)) return "home";
-  return raw === "" ? "home" : raw;
+  const dialogue = /^dialogue\/([a-z0-9-]+)(?:\/([a-z]+))?$/.exec(raw);
+  if (dialogue) {
+    const views = new Set(["read", "role", "terms", "cards", "quiz", "patterns"]);
+    const view = views.has(dialogue[2]) ? dialogue[2] : "read";
+    return { route: "dialogue", dialogueId: dialogue[1], view };
+  }
+  const known = new Set(["", "cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz", "dialogues"]);
+  if (!known.has(raw)) return { route: "home", dialogueId: "", view: "read" };
+  return { route: raw === "" ? "home" : raw, dialogueId: "", view: "read" };
+}
+
+function applyHash() {
+  const next = readHash();
+  state.dialogueId = next.dialogueId;
+  state.dialogueView = next.view;
+  go(next.route);
 }
 
 function rememberPrefs() {
@@ -218,12 +270,19 @@ function rememberPrefs() {
   savePrefs(state.prefs);
 }
 
+function isDialogueRoute(route) {
+  return route === "dialogues" || route === "dialogue";
+}
+
 function go(route) {
   cancelSpeech();
+  state.playingAll = false;
   state.route = route;
   state.dialog = false;
-  if (route === "home" || route === "list") state.session = null;
+  if (isDialogueRoute(route) || route === "home" || route === "list") state.session = null;
   else startSession(route);
+  if (route === "dialogue") openDialogueView();
+  else state.termSession = null;
   render();
 }
 
@@ -393,11 +452,308 @@ function onMark(wordId) {
   render({ keepScroll: true });
 }
 
-function onSpeak(text, rate) {
+function currentDialogue() {
+  return state.dialogues.find((item) => item.id === state.dialogueId) || null;
+}
+
+function activeRole(scene) {
+  if (!scene) return null;
+  return scene.roles.find((role) => role.id === state.roleId) || scene.roles[0] || null;
+}
+
+function openDialogueView() {
+  const scene = currentDialogue();
+  if (!scene) {
+    state.termSession = null;
+    return;
+  }
+  if (state.dialogueView === "role") {
+    const saved = dialogueScene(scene.id);
+    const known = scene.roles.some((role) => role.id === saved.roleId);
+    state.roleId = known ? saved.roleId : (scene.roles.some((role) => role.id === "P") ? "P" : scene.roles[0].id);
+    const total = dialogueSteps(scene).length;
+    state.roleLine = Math.min(saved.line, total);
+    state.roleRevealed = false;
+    state.termSession = null;
+    return;
+  }
+  if (state.dialogueView === "cards" || state.dialogueView === "quiz") {
+    ensureTermSession();
+    return;
+  }
+  state.termSession = null;
+}
+
+function saveRole() {
+  const scene = currentDialogue();
+  if (!scene) return;
+  saveDialogueScene(scene.id, { roleId: state.roleId, line: state.roleLine });
+}
+
+function chooseRole(roleId) {
+  const scene = currentDialogue();
+  if (!scene || !scene.roles.some((role) => role.id === roleId)) return;
+  if (state.roleId === roleId) return;
+  state.roleId = roleId;
+  state.roleLine = 0;
+  state.roleRevealed = false;
+  saveRole();
+  render();
+}
+
+function moveRole(delta) {
+  const scene = currentDialogue();
+  if (!scene) return;
+  const total = dialogueSteps(scene).length;
+  const next = state.roleLine + delta;
+  if (next < 0 || next > total) return;
+  state.roleLine = next;
+  state.roleRevealed = false;
+  saveRole();
+  render();
+}
+
+function lineById(lineId) {
+  const scene = currentDialogue();
+  if (!scene) return null;
+  return dialogueSteps(scene).find((step) => step.id === lineId) || null;
+}
+
+function speakLine(lineId) {
+  const line = lineById(lineId);
+  if (!line || line.kind !== "line") return;
+  const scene = currentDialogue();
+  const role = scene?.roles.find((item) => item.id === line.role);
+  onSpeak(line.en, 0.92, role ? role.voice : 0);
+}
+
+function playableLines(scene) {
+  return dialogueSteps(scene)
+    .filter((step) => step.kind === "line")
+    .map((step) => {
+      const role = scene.roles.find((item) => item.id === step.role);
+      return { text: step.en, voiceSlot: role ? role.voice : 0 };
+    });
+}
+
+function togglePlayAll() {
+  if (state.playingAll) {
+    state.playingAll = false;
+    cancelSpeech();
+    render({ keepScroll: true });
+    return;
+  }
+  const scene = currentDialogue();
+  if (!scene) return;
+  const items = playableLines(scene);
+  state.playingAll = true;
+  render({ keepScroll: true });
+  const ok = speakSequence(items, {
+    ondone: () => {
+      state.playingAll = false;
+      if (state.route === "dialogue") render({ keepScroll: true });
+    },
+  });
+  if (!ok) {
+    state.playingAll = false;
+    announce(SPEECH_FALLBACK);
+    render({ keepScroll: true });
+  }
+}
+
+function currentTerm() {
+  const session = state.termSession;
+  if (!session || session.empty || session.done) return null;
+  return session.queue[session.index] || null;
+}
+
+function termWord(term) {
+  return { id: term.id, word: term.en, zh: term.zh, pos: "" };
+}
+
+function prepareTermQuestion() {
+  const session = state.termSession;
+  const term = currentTerm();
+  if (!session) return;
+  session.phase = "ask";
+  session.result = null;
+  session.picked = null;
+  session.recorded = false;
+  session.flipped = false;
+  session.choices = [];
+  if (!term || session.view !== "quiz") return;
+  const pool = session.queue.map(termWord);
+  session.choices = buildChoices(termWord(term), pool, session.asked);
+}
+
+function ensureTermSession() {
+  const scene = currentDialogue();
+  const view = state.dialogueView;
+  if (!scene || !scene.terms.length) {
+    state.termSession = {
+      dialogueId: scene?.id || "",
+      view,
+      queue: [],
+      index: 0,
+      empty: true,
+      done: false,
+    };
+    return;
+  }
+  const direction = dialogueDirection() === "zh-en" ? "zh-en" : "en-zh";
+  const queue = view === "cards" ? scene.terms.slice() : shuffle(scene.terms.slice());
+  state.termSession = {
+    dialogueId: scene.id,
+    view,
+    queue,
+    index: 0,
+    flipped: false,
+    phase: "ask",
+    result: null,
+    picked: null,
+    choices: [],
+    asked: direction,
+    direction,
+    roundCorrect: 0,
+    roundWrong: 0,
+    recorded: false,
+    done: false,
+    empty: false,
+  };
+  if (view === "quiz") prepareTermQuestion();
+}
+
+function presentTerm(term) {
+  const stat = getDialogueTermStat(term.id);
+  return {
+    ...term,
+    marked: isDialogueTermMarked(term.id),
+    correct: stat.correct,
+    wrong: stat.wrong,
+  };
+}
+
+function termChoiceState(session, id) {
+  if (session.phase !== "feedback") return "";
+  const term = currentTerm();
+  if (term && id === term.id) return "is-correct";
+  if (id === session.picked) return "is-wrong";
+  return "is-dim";
+}
+
+function presentTermSession() {
+  const session = state.termSession;
+  if (!session) return null;
+  const term = currentTerm();
+  const total = session.queue.length;
+  return {
+    empty: session.empty,
+    done: session.done,
+    index: Math.min(session.index + 1, Math.max(total, 1)),
+    total,
+    canPrev: session.index > 0,
+    canNext: session.index < total - 1,
+    flipped: session.flipped,
+    phase: session.phase,
+    result: session.result,
+    asked: session.asked,
+    direction: session.direction,
+    roundCorrect: session.roundCorrect,
+    roundWrong: session.roundWrong,
+    term: term ? presentTerm(term) : null,
+    choices: (session.choices || []).map((choice) => ({
+      ...choice,
+      state: termChoiceState(session, choice.id),
+    })),
+  };
+}
+
+function dialogueModel(vm) {
+  const scene = state.route === "dialogue" ? currentDialogue() : null;
+  return {
+    route: state.route,
+    error: state.dialogueError,
+    list: vm.dialogueList,
+    topbar: renderTopbar(vm),
+    scene,
+    view: state.dialogueView,
+    showZh: dialogueShowZh(),
+    playingAll: state.playingAll,
+    speechOk: vm.speechOk,
+    steps: scene ? dialogueSteps(scene) : [],
+    roleId: scene ? (activeRole(scene)?.id || "") : "",
+    lineIndex: state.roleLine,
+    revealed: state.roleRevealed,
+    termSession: presentTermSession(),
+  };
+}
+
+function settleTerm(ok) {
+  const session = state.termSession;
+  const term = currentTerm();
+  if (!session || !term || session.recorded) return;
+  session.recorded = true;
+  session.result = ok ? "correct" : "wrong";
+  session.phase = "feedback";
+  recordDialogueTerm(term.id, ok);
+  if (ok) session.roundCorrect += 1;
+  else session.roundWrong += 1;
+  announce(ok ? `答對了。${term.en}` : `答錯了。正確是 ${term.en}`);
+}
+
+function pickTerm(id) {
+  const session = state.termSession;
+  const term = currentTerm();
+  if (!session || !term || session.phase !== "ask") return;
+  session.picked = id;
+  settleTerm(id === term.id);
+  render({ keepScroll: true });
+}
+
+function continueTerm() {
+  const session = state.termSession;
+  if (!session) return;
+  if (session.index + 1 >= session.queue.length) {
+    session.done = true;
+    render();
+    announce("這一輪練完了");
+    return;
+  }
+  session.index += 1;
+  prepareTermQuestion();
+  render();
+}
+
+function moveTerm(delta) {
+  const session = state.termSession;
+  if (!session || session.empty) return;
+  const next = session.index + delta;
+  if (next < 0 || next >= session.queue.length) return;
+  session.index = next;
+  session.flipped = false;
+  render();
+}
+
+function changeTermDirection(value) {
+  if (value !== "en-zh" && value !== "zh-en") return;
+  setDialogueDirection(value);
+  const session = state.termSession;
+  if (!session) return;
+  session.direction = value;
+  session.asked = value;
+  if (session.phase === "ask") prepareTermQuestion();
+  render({ keepScroll: true });
+}
+
+function onSpeak(text, rate, voiceSlot) {
+  const wasPlaying = state.playingAll;
+  state.playingAll = false;
   const numeric = Number(rate);
   const safeRate = Number.isFinite(numeric) && numeric > 0 ? numeric : 0.92;
-  const ok = speak(text, { rate: safeRate });
+  const slot = voiceSlot == null || voiceSlot === "" ? null : Number(voiceSlot);
+  const ok = speak(text, { rate: safeRate, voiceSlot: Number.isFinite(slot) ? slot : null });
   if (!ok) announce(SPEECH_FALLBACK);
+  if (wasPlaying && state.route === "dialogue") render({ keepScroll: true });
 }
 
 function handleAction(action, element) {
@@ -424,7 +780,7 @@ function handleAction(action, element) {
       render();
       break;
     case "speak":
-      onSpeak(element.dataset.text, Number(element.dataset.rate));
+      onSpeak(element.dataset.text, Number(element.dataset.rate), element.dataset.voice);
       break;
     case "replay": {
       const word = currentWord();
@@ -496,6 +852,67 @@ function handleAction(action, element) {
     case "again":
       if (PRACTICE_MODES.includes(state.route)) startSession(state.route);
       render();
+      break;
+    case "dialogue-zh":
+      setDialogueShowZh(!dialogueShowZh());
+      render({ keepScroll: true });
+      break;
+    case "dialogue-role":
+      chooseRole(element.dataset.id);
+      break;
+    case "play-all":
+      togglePlayAll();
+      break;
+    case "speak-line":
+      speakLine(element.dataset.id);
+      break;
+    case "role-reveal":
+      state.roleRevealed = true;
+      render({ keepScroll: true });
+      break;
+    case "role-next":
+      moveRole(1);
+      break;
+    case "role-prev":
+      moveRole(-1);
+      break;
+    case "role-restart":
+      state.roleLine = 0;
+      state.roleRevealed = false;
+      saveRole();
+      render();
+      break;
+    case "term-flip":
+      if (state.termSession) {
+        state.termSession.flipped = !state.termSession.flipped;
+        render({ keepScroll: true });
+      }
+      break;
+    case "term-prev":
+      moveTerm(-1);
+      break;
+    case "term-next":
+      moveTerm(1);
+      break;
+    case "term-pick":
+      pickTerm(element.dataset.id);
+      break;
+    case "term-continue":
+      continueTerm();
+      break;
+    case "term-again":
+      ensureTermSession();
+      render();
+      break;
+    case "term-direction":
+      changeTermDirection(element.dataset.value);
+      break;
+    case "term-mark":
+      if (element.dataset.id) {
+        const marked = toggleDialogueTermMarked(element.dataset.id);
+        announce(marked ? "已標記不熟" : "已取消不熟");
+        render({ keepScroll: true });
+      }
       break;
     default: {
       const unknown = action;
@@ -587,16 +1004,22 @@ async function boot() {
     renderFatal(error);
     return;
   }
+  try {
+    state.dialogues = await loadDialogues();
+  } catch (error) {
+    state.dialogues = [];
+    state.dialogueError = error instanceof Error ? error.message : "情境對話載入失敗。";
+  }
   primeVoices();
   state.prefs = loadPrefs();
   rememberPrefs();
-  window.addEventListener("hashchange", () => go(currentRoute()));
+  window.addEventListener("hashchange", applyHash);
   document.addEventListener("keydown", onKey);
   app.addEventListener("click", onClick);
   app.addEventListener("change", onChange);
   app.addEventListener("input", onInput);
   app.addEventListener("submit", onSubmit);
-  go(currentRoute());
+  applyHash();
 }
 
 boot();

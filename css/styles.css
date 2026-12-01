@@ -537,6 +537,119 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 
 .fatal { padding-top: 48px; }
 
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.chip-row a.is-on {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+
+.part-title {
+  display: grid;
+  gap: 2px;
+  font-size: 1.15rem;
+}
+
+.part-title small {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.bubbles { display: grid; gap: 10px; }
+
+.bubble {
+  width: min(92%, 34rem);
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+
+.bubble.role-P { margin-left: auto; background: var(--pine-soft); }
+
+.bubble.role-A { margin-right: auto; background: #e7f1fb; }
+
+.bubble.role-S { margin-right: auto; background: var(--persimmon-soft); }
+
+.bubble.is-focus { width: min(100%, 40rem); }
+
+.bubble-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bubble-role { font-size: 0.85rem; font-weight: 700; }
+
+.bubble-en {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.bubble-zh { color: var(--muted); overflow-wrap: anywhere; }
+
+.stage {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.stage span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.cue { color: var(--pine-deep); font-weight: 700; }
+
+.pattern-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pattern-list li { display: grid; gap: 4px; }
+
+.pattern-list p[lang="en"] {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.segmented.wrap { flex-wrap: wrap; border-radius: 18px; }
+
+.segmented.wrap button { flex: 1 1 30%; }
+
 :focus-visible {
   outline: 3px solid var(--pine);
   outline-offset: 2px;
