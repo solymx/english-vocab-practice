@@ -95,7 +95,7 @@ function readView(model) {
 }
 
 function roleSwitcher(scene, roleId) {
-  const buttons = scene.roles.map((role) => {
+  const buttons = scene.roles.filter((role) => role.playable !== false).map((role) => {
     const on = role.id === roleId;
     return `<button type="button" class="${on ? "is-on" : ""}" data-action="dialogue-role" data-id="${escapeHtml(role.id)}" aria-pressed="${on ? "true" : "false"}">${escapeHtml(role.label)}</button>`;
   }).join("");

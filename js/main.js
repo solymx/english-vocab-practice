@@ -469,8 +469,9 @@ function openDialogueView() {
   }
   if (state.dialogueView === "role") {
     const saved = dialogueScene(scene.id);
-    const known = scene.roles.some((role) => role.id === saved.roleId);
-    state.roleId = known ? saved.roleId : (scene.roles.some((role) => role.id === "P") ? "P" : scene.roles[0].id);
+    const playable = scene.roles.filter((role) => role.playable !== false);
+    const known = playable.some((role) => role.id === saved.roleId);
+    state.roleId = known ? saved.roleId : (playable.some((role) => role.id === "P") ? "P" : playable[0].id);
     const total = dialogueSteps(scene).length;
     state.roleLine = Math.min(saved.line, total);
     state.roleRevealed = false;
@@ -492,7 +493,7 @@ function saveRole() {
 
 function chooseRole(roleId) {
   const scene = currentDialogue();
-  if (!scene || !scene.roles.some((role) => role.id === roleId)) return;
+  if (!scene || !scene.roles.some((role) => role.id === roleId && role.playable !== false)) return;
   if (state.roleId === roleId) return;
   state.roleId = roleId;
   state.roleLine = 0;

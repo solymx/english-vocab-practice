@@ -588,7 +588,10 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 
 .bubble.role-P { margin-left: auto; background: var(--pine-soft); }
 
-.bubble.role-A { margin-right: auto; background: #e7f1fb; }
+.bubble.role-A,
+.bubble.role-G { margin-right: auto; background: #e7f1fb; }
+
+.bubble.role-F { margin-right: auto; background: #f4ead8; }
 
 .bubble.role-S { margin-right: auto; background: var(--persimmon-soft); }
 
