@@ -33,6 +33,19 @@ python3 -m http.server 8000
 
 請用本機伺服器開，不要直接點開 `index.html`。直接開檔案時，瀏覽器會擋住讀取 JSON。
 
+## 頁面與載入
+
+首頁只讀 `data/units.json` 和 `data/dialogues/index.json`。進入某個練習或情境時才下載該份 JSON，並留在記憶體裡。選「全部單元」才會一次載入全部字表，畫面上會先顯示「載入中…」。
+
+每個練習都有自己的網址，可以收藏，重新整理後還在同一頁，瀏覽器的上一頁也回到上一頁：
+
+- `#/unit/12`：練習12 的練習方式
+- `#/unit/12/flashcard`：練習12 的字卡。其他模式是 `quiz`、`spell`、`listen`、`cloze`、`list`、`phrases`、`phrase-quiz`
+- `#/unit/all/flashcard`：全部單元
+- `#/dialogue/airport`：機場對話。登機是 `#/dialogue/boarding`
+
+`sw.js` 會快取靜態檔，讓第二次開啟少等網路。更新網站時把 `sw.js` 裡的 `CACHE` 名稱改掉，舊快取會在新的 service worker 啟用時清掉。單字、片語和對話的進度仍放在原來的 localStorage 鍵。
+
 ## 怎麼加一個單元
 
 1. 新增 `data/unit-02.json`，格式比照 `data/unit-01.json`。

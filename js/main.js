@@ -1,6 +1,6 @@
 import { splitExample } from "./cloze.js";
-import { loadCatalog } from "./data.js";
-import { dialogueSteps, loadDialogues } from "./dialogue-data.js";
+import { loadUnit, loadUnitIndex, loadUnits } from "./data.js";
+import { dialogueSteps, loadDialogue, loadDialogueIndex } from "./dialogue-data.js";
 import { renderDialogueRoute } from "./dialogue-view.js";
 import { buildChoices, gradeTyped, matchesQuery, shuffle } from "./logic.js";
 import {
@@ -25,24 +25,54 @@ import {
   setDialogueDirection,
   setDialogueShowZh,
   summarize,
+  summarizeStored,
   toggleDialogueTermMarked,
   toggleMarked,
   togglePhraseMarked,
 } from "./progress.js";
-import { SPEECH_FALLBACK, cancelSpeech, isSpeechSupported, primeVoices, speak, speakSequence } from "./speech.js";
+import { SPEECH_FALLBACK, cancelSpeech, isSpeechSupported, speak, speakSequence } from "./speech.js";
 import { escapeHtml } from "./html.js";
 import { modeName, renderApp, renderEntries, renderTopbar } from "./views.js";
 
 const PRACTICE_MODES = ["cards", "quiz", "spell", "listen", "cloze", "phrase-cards", "phrase-quiz"];
 const PHRASE_MODES = new Set(["phrase-cards", "phrase-quiz"]);
+const MODE_TO_SLUG = {
+  cards: "flashcard",
+  quiz: "quiz",
+  spell: "spell",
+  listen: "listen",
+  cloze: "cloze",
+  list: "list",
+  "phrase-cards": "phrases",
+  "phrase-quiz": "phrase-quiz",
+};
+const SLUG_TO_MODE = {
+  flashcard: "cards",
+  quiz: "quiz",
+  spell: "spell",
+  listen: "listen",
+  cloze: "cloze",
+  list: "list",
+  phrases: "phrase-cards",
+  "phrase-quiz": "phrase-quiz",
+  cards: "cards",
+  "phrase-cards": "phrase-cards",
+};
+const UNIT_ROUTES = new Set([...PRACTICE_MODES, "list"]);
 const app = document.querySelector("#app");
 
 const state = {
   units: [],
+  unitIndex: [],
+  allUnitsLoaded: false,
   dialogues: [],
+  dialogueIndex: [],
   dialogueError: "",
   dialogueId: "",
   dialogueView: "read",
+  loading: false,
+  loadError: "",
+  navToken: 0,
   playingAll: false,
   roleId: "",
   roleLine: 0,
@@ -54,6 +84,39 @@ const state = {
   dialog: false,
   session: null,
 };
+
+function indexMetas(unitId = state.prefs.unitId) {
+  if (unitId === "all") return state.unitIndex;
+  return state.unitIndex.filter((unit) => unit.id === unitId);
+}
+
+function indexWordCount(unitId = state.prefs.unitId) {
+  return indexMetas(unitId).reduce((sum, unit) => sum + (unit.wordCount || 0), 0);
+}
+
+function indexPhraseCount(unitId = state.prefs.unitId) {
+  return indexMetas(unitId).reduce((sum, unit) => sum + (unit.phraseCount || 0), 0);
+}
+
+function unitNumber(unitId) {
+  if (unitId === "all") return "all";
+  const match = /^unit-0*(\d+)$/.exec(unitId || "");
+  return match ? String(Number(match[1])) : unitId;
+}
+
+function modeHref(mode, unitId = state.prefs.unitId) {
+  return `#/unit/${unitNumber(unitId)}/${MODE_TO_SLUG[mode]}`;
+}
+
+function currentSummary() {
+  const expected = indexWordCount();
+  if (state.prefs.unitId === "all" && !state.allUnitsLoaded) return summarizeStored(expected);
+  const words = unitWords();
+  if (!words.length && state.prefs.unitId !== "all") {
+    return { correct: 0, wrong: 0, answered: 0, marked: 0, review: 0, total: expected, rate: null };
+  }
+  return summarize(words);
+}
 
 function allWords() {
   return state.units.flatMap((unit) => unit.words);
@@ -107,7 +170,7 @@ function currentWord() {
 
 function eyebrow() {
   if (state.prefs.unitId === "all") return "全部單元";
-  const unit = state.units.find((item) => item.id === state.prefs.unitId);
+  const unit = state.unitIndex.find((item) => item.id === state.prefs.unitId);
   if (!unit) return "全部單元";
   return [unit.level, unit.title].filter(Boolean).join(" · ");
 }
@@ -117,31 +180,33 @@ function listWords() {
 }
 
 function buildVm() {
-  const words = unitWords();
   const session = state.session;
   return {
     route: state.route,
-    units: state.units.map((unit) => ({
+    units: state.unitIndex.map((unit) => ({
       id: unit.id,
       level: unit.level,
       title: unit.title,
-      count: unit.words.length,
+      count: unit.wordCount || 0,
     })),
     unitId: state.prefs.unitId,
     scope: state.prefs.scope,
-    allCount: allWords().length,
-    phraseCount: phrasePool().length,
-    summary: summarize(words),
+    allCount: indexWordCount("all"),
+    phraseCount: indexPhraseCount(),
+    summary: currentSummary(),
     speechOk: isSpeechSupported(),
     eyebrow: eyebrow(),
     query: state.query,
     listWords: state.route === "list" ? listWords() : [],
     dialog: state.dialog,
     session: session ? presentSession(session) : null,
-    dialogueList: state.dialogues.map((item) => ({
+    modeHrefs: Object.fromEntries(Object.keys(MODE_TO_SLUG).map((mode) => [mode, modeHref(mode)])),
+    loading: state.loading,
+    loadError: state.loadError,
+    dialogueList: state.dialogueIndex.map((item) => ({
       id: item.id,
       title: item.title,
-      parts: item.parts.map((part) => part.zh).join("、"),
+      parts: "閱讀、角色扮演、重點單字",
     })),
     dialogueError: state.dialogueError,
   };
@@ -189,11 +254,13 @@ function choiceState(session, id) {
 }
 
 function pageTitle() {
+  if (state.loading) return "載入中 · 英文單字練習";
   if (state.route === "dialogues") return "情境對話 · 英文單字練習";
   if (state.route === "dialogue") {
     const scene = currentDialogue();
     return `${scene ? scene.title : "情境對話"} · 英文單字練習`;
   }
+  if (state.route === "unit") return `${eyebrow()} · 英文單字練習`;
   return state.route === "home" ? "英文單字練習" : `${modeName(state.route)} · 英文單字練習`;
 }
 
@@ -203,9 +270,17 @@ function render({ keepScroll = false } = {}) {
   const selectionStart = document.activeElement?.selectionStart;
   const selectionEnd = document.activeElement?.selectionEnd;
   const vm = buildVm();
-  app.innerHTML = isDialogueRoute(state.route)
-    ? renderDialogueRoute(dialogueModel(vm))
-    : renderApp(vm);
+  let body;
+  if (state.loading) {
+    body = `${renderTopbar(vm)}<main class="stack"><p class="lede">載入中…</p></main>`;
+  } else if (state.loadError && state.route !== "home") {
+    body = `${renderTopbar(vm)}<main class="stack"><h1>載入失敗</h1><p>${escapeHtml(state.loadError)}</p><a class="back" href="#/">回首頁</a></main>`;
+  } else if (isDialogueRoute(state.route)) {
+    body = renderDialogueRoute(dialogueModel(vm));
+  } else {
+    body = renderApp(vm);
+  }
+  app.innerHTML = body;
   document.title = pageTitle();
   if (keepScroll) window.scrollTo(0, y);
   else window.scrollTo(0, 0);
@@ -243,28 +318,102 @@ function announce(text) {
   if (live) live.textContent = text;
 }
 
+function unitsReady(unitId) {
+  if (unitId === "all") return state.allUnitsLoaded;
+  return state.units.some((unit) => unit.id === unitId && Array.isArray(unit.words));
+}
+
+async function ensureUnits(unitId) {
+  if (!unitId || unitId === "all") {
+    if (state.allUnitsLoaded) return;
+    state.units = await loadUnits(state.unitIndex);
+    state.allUnitsLoaded = true;
+    return;
+  }
+  const meta = state.unitIndex.find((unit) => unit.id === unitId);
+  if (!meta) throw new Error("找不到這個單元。");
+  if (unitsReady(unitId)) return;
+  const unit = await loadUnit(meta);
+  state.units = state.units.filter((item) => item.id !== unit.id).concat(unit);
+}
+
+function dialogueReady(dialogueId) {
+  return state.dialogues.some((item) => item.id === dialogueId);
+}
+
+async function ensureDialogue(dialogueId) {
+  if (dialogueReady(dialogueId)) return;
+  const meta = state.dialogueIndex.find((item) => item.id === dialogueId);
+  if (!meta) throw new Error("找不到這個情境。");
+  const scene = await loadDialogue(meta);
+  state.dialogues = state.dialogues.filter((item) => item.id !== scene.id).concat(scene);
+}
+
+function parseUnitId(token) {
+  if (token === "all") return "all";
+  if (/^\d+$/.test(token)) return `unit-${token.padStart(2, "0")}`;
+  const prefixed = /^unit-(\d+)$/.exec(token);
+  if (prefixed) return `unit-${prefixed[1].padStart(2, "0")}`;
+  return "";
+}
+
 function readHash() {
   const raw = location.hash.replace(/^#\/?/, "");
+  const unit = /^unit\/([a-z0-9-]+)(?:\/([a-z-]+))?$/.exec(raw);
+  if (unit) {
+    const unitId = parseUnitId(unit[1]);
+    const mode = unit[2] ? SLUG_TO_MODE[unit[2]] || "" : "";
+    return { route: mode || "unit", unitId, dialogueId: "", view: "read" };
+  }
   const dialogue = /^dialogue\/([a-z0-9-]+)(?:\/([a-z]+))?$/.exec(raw);
   if (dialogue) {
     const views = new Set(["read", "role", "terms", "cards", "quiz", "patterns"]);
     const view = views.has(dialogue[2]) ? dialogue[2] : "read";
-    return { route: "dialogue", dialogueId: dialogue[1], view };
+    return { route: "dialogue", unitId: "", dialogueId: dialogue[1], view };
   }
   const known = new Set(["", "cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz", "dialogues"]);
-  if (!known.has(raw)) return { route: "home", dialogueId: "", view: "read" };
-  return { route: raw === "" ? "home" : raw, dialogueId: "", view: "read" };
+  if (!known.has(raw)) return { route: "home", unitId: "", dialogueId: "", view: "read" };
+  return { route: raw === "" ? "home" : raw, unitId: "", dialogueId: "", view: "read" };
 }
 
-function applyHash() {
+async function applyHash() {
+  const token = state.navToken + 1;
+  state.navToken = token;
+  cancelSpeech();
+  state.playingAll = false;
   const next = readHash();
+  if (next.unitId) state.prefs.unitId = next.unitId;
   state.dialogueId = next.dialogueId;
   state.dialogueView = next.view;
+  state.loadError = "";
+  const needsUnits = UNIT_ROUTES.has(next.route);
+  const needsDialogue = next.route === "dialogue";
+  const ready = (!needsUnits || unitsReady(state.prefs.unitId)) && (!needsDialogue || dialogueReady(next.dialogueId));
+  if (!ready) {
+    state.loading = true;
+    state.route = next.route;
+    state.session = null;
+    state.termSession = null;
+    render();
+  }
+  try {
+    if (needsUnits) await ensureUnits(state.prefs.unitId);
+    if (needsDialogue) await ensureDialogue(next.dialogueId);
+  } catch (error) {
+    if (token !== state.navToken) return;
+    state.loading = false;
+    state.loadError = error instanceof Error ? error.message : "載入失敗。";
+    state.route = next.route;
+    render();
+    return;
+  }
+  if (token !== state.navToken) return;
+  state.loading = false;
   go(next.route);
 }
 
 function rememberPrefs() {
-  if (state.prefs.unitId !== "all" && !state.units.some((unit) => unit.id === state.prefs.unitId)) {
+  if (state.prefs.unitId !== "all" && !state.unitIndex.some((unit) => unit.id === state.prefs.unitId)) {
     state.prefs.unitId = "all";
   }
   savePrefs(state.prefs);
@@ -279,7 +428,7 @@ function go(route) {
   state.playingAll = false;
   state.route = route;
   state.dialog = false;
-  if (isDialogueRoute(route) || route === "home" || route === "list") state.session = null;
+  if (isDialogueRoute(route) || route === "home" || route === "list" || route === "unit") state.session = null;
   else startSession(route);
   if (route === "dialogue") openDialogueView();
   else state.termSession = null;
@@ -430,6 +579,11 @@ function onUnit(unitId) {
   state.prefs.unitId = unitId;
   rememberPrefs();
   render({ keepScroll: true });
+  if (unitId !== "all" && !unitsReady(unitId)) {
+    ensureUnits(unitId).then(() => {
+      if (state.route === "home" && state.prefs.unitId === unitId) render({ keepScroll: true });
+    }).catch(() => {});
+  }
 }
 
 function onDirection(value) {
@@ -998,28 +1152,25 @@ function renderFatal(error) {
 }
 
 async function boot() {
-  app.innerHTML = `<main class="stack"><p class="lede">單字載入中…</p></main>`;
+  app.innerHTML = `<main class="stack"><p class="lede">載入中…</p></main>`;
   try {
-    state.units = await loadCatalog();
+    state.unitIndex = await loadUnitIndex();
+    state.dialogueIndex = await loadDialogueIndex();
   } catch (error) {
     renderFatal(error);
     return;
   }
-  try {
-    state.dialogues = await loadDialogues();
-  } catch (error) {
-    state.dialogues = [];
-    state.dialogueError = error instanceof Error ? error.message : "情境對話載入失敗。";
-  }
-  primeVoices();
   state.prefs = loadPrefs();
   rememberPrefs();
-  window.addEventListener("hashchange", applyHash);
+  window.addEventListener("hashchange", () => { applyHash(); });
   document.addEventListener("keydown", onKey);
   app.addEventListener("click", onClick);
   app.addEventListener("change", onChange);
   app.addEventListener("input", onInput);
   app.addEventListener("submit", onSubmit);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
   applyHash();
 }
 

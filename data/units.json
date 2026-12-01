@@ -5,192 +5,254 @@
       "level": "",
       "title": "練習1",
       "titleEn": "Negotiation and Contracts",
-      "file": "unit-01.json"
+      "file": "unit-01.json",
+      "wordCount": 70,
+      "phraseCount": 0
     },
     {
       "id": "unit-02",
       "level": "",
       "title": "練習2",
       "titleEn": "Marketing",
-      "file": "unit-02.json"
+      "file": "unit-02.json",
+      "wordCount": 81,
+      "phraseCount": 0
     },
     {
       "id": "unit-03",
       "level": "",
       "title": "練習3",
       "titleEn": "Mergers and Transfers",
-      "file": "unit-03.json"
+      "file": "unit-03.json",
+      "wordCount": 76,
+      "phraseCount": 0
     },
     {
       "id": "unit-04",
       "level": "",
       "title": "練習4",
-      "file": "unit-04.json"
+      "file": "unit-04.json",
+      "wordCount": 85,
+      "phraseCount": 0
     },
     {
       "id": "unit-05",
       "level": "",
       "title": "練習5",
-      "file": "unit-05.json"
+      "file": "unit-05.json",
+      "wordCount": 79,
+      "phraseCount": 0
     },
     {
       "id": "unit-06",
       "level": "",
       "title": "練習6",
-      "file": "unit-06.json"
+      "file": "unit-06.json",
+      "wordCount": 74,
+      "phraseCount": 0
     },
     {
       "id": "unit-07",
       "level": "",
       "title": "練習7",
-      "file": "unit-07.json"
+      "file": "unit-07.json",
+      "wordCount": 81,
+      "phraseCount": 0
     },
     {
       "id": "unit-08",
       "level": "",
       "title": "練習8",
-      "file": "unit-08.json"
+      "file": "unit-08.json",
+      "wordCount": 74,
+      "phraseCount": 0
     },
     {
       "id": "unit-09",
       "level": "",
       "title": "練習9",
-      "file": "unit-09.json"
+      "file": "unit-09.json",
+      "wordCount": 72,
+      "phraseCount": 0
     },
     {
       "id": "unit-10",
       "level": "",
       "title": "練習10",
-      "file": "unit-10.json"
+      "file": "unit-10.json",
+      "wordCount": 84,
+      "phraseCount": 0
     },
     {
       "id": "unit-11",
       "level": "",
       "title": "練習11",
-      "file": "unit-11.json"
+      "file": "unit-11.json",
+      "wordCount": 59,
+      "phraseCount": 0
     },
     {
       "id": "unit-12",
       "level": "",
       "title": "練習12",
-      "file": "unit-12.json"
+      "file": "unit-12.json",
+      "wordCount": 77,
+      "phraseCount": 0
     },
     {
       "id": "unit-13",
       "level": "",
       "title": "練習13",
-      "file": "unit-13.json"
+      "file": "unit-13.json",
+      "wordCount": 80,
+      "phraseCount": 0
     },
     {
       "id": "unit-14",
       "level": "",
       "title": "練習14",
-      "file": "unit-14.json"
+      "file": "unit-14.json",
+      "wordCount": 83,
+      "phraseCount": 0
     },
     {
       "id": "unit-15",
       "level": "",
       "title": "練習15",
-      "file": "unit-15.json"
+      "file": "unit-15.json",
+      "wordCount": 73,
+      "phraseCount": 0
     },
     {
       "id": "unit-16",
       "level": "",
       "title": "練習16",
-      "file": "unit-16.json"
+      "file": "unit-16.json",
+      "wordCount": 78,
+      "phraseCount": 0
     },
     {
       "id": "unit-17",
       "level": "",
       "title": "練習17",
-      "file": "unit-17.json"
+      "file": "unit-17.json",
+      "wordCount": 74,
+      "phraseCount": 0
     },
     {
       "id": "unit-18",
       "level": "",
       "title": "練習18",
-      "file": "unit-18.json"
+      "file": "unit-18.json",
+      "wordCount": 77,
+      "phraseCount": 0
     },
     {
       "id": "unit-19",
       "level": "",
       "title": "練習19",
-      "file": "unit-19.json"
+      "file": "unit-19.json",
+      "wordCount": 80,
+      "phraseCount": 0
     },
     {
       "id": "unit-20",
       "level": "",
       "title": "練習20",
-      "file": "unit-20.json"
+      "file": "unit-20.json",
+      "wordCount": 77,
+      "phraseCount": 0
     },
     {
       "id": "unit-21",
       "level": "",
       "title": "練習21",
-      "file": "unit-21.json"
+      "file": "unit-21.json",
+      "wordCount": 77,
+      "phraseCount": 0
     },
     {
       "id": "unit-22",
       "level": "",
       "title": "練習22",
-      "file": "unit-22.json"
+      "file": "unit-22.json",
+      "wordCount": 82,
+      "phraseCount": 0
     },
     {
       "id": "unit-23",
       "level": "",
       "title": "練習23",
-      "file": "unit-23.json"
+      "file": "unit-23.json",
+      "wordCount": 72,
+      "phraseCount": 0
     },
     {
       "id": "unit-24",
       "level": "",
       "title": "練習24",
-      "file": "unit-24.json"
+      "file": "unit-24.json",
+      "wordCount": 77,
+      "phraseCount": 0
     },
     {
       "id": "unit-25",
       "level": "",
       "title": "練習25",
-      "file": "unit-25.json"
+      "file": "unit-25.json",
+      "wordCount": 93,
+      "phraseCount": 0
     },
     {
       "id": "unit-26",
       "level": "",
       "title": "練習26",
-      "file": "unit-26.json"
+      "file": "unit-26.json",
+      "wordCount": 69,
+      "phraseCount": 0
     },
     {
       "id": "unit-27",
       "level": "",
       "title": "練習27",
-      "file": "unit-27.json"
+      "file": "unit-27.json",
+      "wordCount": 74,
+      "phraseCount": 0
     },
     {
       "id": "unit-28",
       "level": "",
       "title": "練習28",
-      "file": "unit-28.json"
+      "file": "unit-28.json",
+      "wordCount": 76,
+      "phraseCount": 0
     },
     {
       "id": "unit-29",
       "level": "",
       "title": "練習29",
       "file": "unit-29.json",
-      "phrases": "phrases-29.json"
+      "phrases": "phrases-29.json",
+      "wordCount": 76,
+      "phraseCount": 23
     },
     {
       "id": "unit-30",
       "level": "",
       "title": "練習30",
       "file": "unit-30.json",
-      "phrases": "phrases-30.json"
+      "phrases": "phrases-30.json",
+      "wordCount": 74,
+      "phraseCount": 28
     },
     {
       "id": "unit-31",
       "level": "",
       "title": "練習31",
       "file": "unit-31.json",
-      "phrases": "phrases-31.json"
+      "phrases": "phrases-31.json",
+      "wordCount": 81,
+      "phraseCount": 40
     }
   ]
 }

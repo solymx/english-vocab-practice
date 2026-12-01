@@ -142,6 +142,27 @@ export function summarize(words) {
   };
 }
 
+export function summarizeStored(total) {
+  const progress = read(WORD_KEY);
+  let correct = 0;
+  let wrong = 0;
+  for (const stat of Object.values(progress.stats)) {
+    correct += Number(stat?.correct) || 0;
+    wrong += Number(stat?.wrong) || 0;
+  }
+  const answered = correct + wrong;
+  const marked = Object.keys(progress.marked).length;
+  return {
+    correct,
+    wrong,
+    answered,
+    marked,
+    review: marked,
+    total,
+    rate: answered ? Math.round((correct / answered) * 100) : null,
+  };
+}
+
 export function loadPrefs() {
   const fallback = { unitId: "all", scope: "all", direction: "en-zh" };
   try {
