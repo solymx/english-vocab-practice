@@ -1,0 +1,9 @@
+{
+  "dialogues": [
+    {
+      "id": "airport",
+      "title": "機場",
+      "file": "airport.json"
+    }
+  ]
+}

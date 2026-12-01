@@ -1,0 +1,296 @@
+{
+  "id": "airport",
+  "title": "機場",
+  "roles": [
+    {
+      "id": "P",
+      "name": "Passenger",
+      "zh": "乘客",
+      "label": "乘客",
+      "voice": 0
+    },
+    {
+      "id": "A",
+      "name": "Airport Staff",
+      "zh": "機場櫃檯人員",
+      "label": "櫃檯人員",
+      "voice": 1
+    },
+    {
+      "id": "S",
+      "name": "Security Officer",
+      "zh": "機場安檢人員",
+      "label": "安檢人員",
+      "voice": 2
+    }
+  ],
+  "parts": [
+    {
+      "id": "check-in",
+      "title": "Check-in",
+      "zh": "辦理登機及行李托運",
+      "lines": [
+        {
+          "id": "airport-1-01",
+          "role": "A",
+          "en": "Good morning! How can I help you today?",
+          "zh": "早安！今天有什麼可以為您服務的嗎？"
+        },
+        {
+          "id": "airport-1-02",
+          "role": "P",
+          "en": "Good morning! I'd like to check in for the 7:45 flight to Mexico City. Here's my passport.",
+          "zh": "早安！我想辦理七點四十五分飛往墨西哥城的登機手續。這是我的護照。"
+        },
+        {
+          "id": "airport-1-03",
+          "role": "A",
+          "en": "Thank you. Do you have any bags to check in?",
+          "zh": "謝謝。您有任何行李需要托運嗎？"
+        },
+        {
+          "id": "airport-1-04",
+          "role": "P",
+          "en": "Yes, I have two bags to check in. Will they go directly to my final destination?",
+          "zh": "是的，我有兩件行李要托運。它們會直接運送到我的最終目的地嗎？"
+        },
+        {
+          "id": "airport-1-05",
+          "role": "A",
+          "en": "Yes, they will. You won't need to collect them during your layover.",
+          "zh": "是的，會直接送達。您不需要在轉機時領取行李。"
+        },
+        {
+          "id": "airport-1-06",
+          "role": "P",
+          "en": "Great! Do I need to put my bags on the scale?",
+          "zh": "太好了！我需要把行李放在磅秤上嗎？"
+        },
+        {
+          "id": "airport-1-07",
+          "role": "A",
+          "en": "Yes, please. Both bags are within the weight limit.",
+          "zh": "是的，麻煩您。兩件行李都沒有超過重量限制。"
+        },
+        {
+          "id": "airport-1-08",
+          "role": "P",
+          "en": "That's great. Could I have a window seat, please?",
+          "zh": "太好了。請問可以給我一個靠窗的座位嗎？"
+        },
+        {
+          "id": "airport-1-09",
+          "role": "A",
+          "en": "Of course. Here's your boarding pass. Your gate is B3. Please be at the gate at least 30 minutes before departure.",
+          "zh": "當然可以。這是您的登機證。您的登機門是 B3。請在航班起飛前至少三十分鐘抵達登機門。"
+        },
+        {
+          "id": "airport-1-10",
+          "role": "P",
+          "en": "Where is the security checkpoint?",
+          "zh": "請問安全檢查站在哪裡？"
+        },
+        {
+          "id": "airport-1-11",
+          "role": "A",
+          "en": "Just go straight ahead and follow the signs.",
+          "zh": "直走，然後按照指示牌走就可以了。"
+        },
+        {
+          "id": "airport-1-12",
+          "role": "P",
+          "en": "Thank you very much!",
+          "zh": "非常感謝！"
+        },
+        {
+          "id": "airport-1-13",
+          "role": "A",
+          "en": "You're welcome. Have a nice flight!",
+          "zh": "不客氣，祝您旅途愉快！"
+        }
+      ]
+    },
+    {
+      "id": "security-check",
+      "title": "Security Check",
+      "zh": "機場安全檢查",
+      "lines": [
+        {
+          "id": "airport-2-01",
+          "role": "S",
+          "en": "Good morning. May I see your boarding pass, please?",
+          "zh": "早安，可以看一下您的登機證嗎？"
+        },
+        {
+          "id": "airport-2-02",
+          "role": "P",
+          "en": "Sure. Here you go.",
+          "zh": "當然，給您。"
+        },
+        {
+          "id": "airport-2-03",
+          "role": "S",
+          "en": "Please take off your jacket, belt, and shoes, and put them in the tray.",
+          "zh": "請脫下您的外套、皮帶和鞋子，並放進托盤裡。"
+        },
+        {
+          "id": "airport-2-04",
+          "role": "P",
+          "en": "Do I need to take my laptop out of my bag?",
+          "zh": "我需要把筆記型電腦從包包裡拿出來嗎？"
+        },
+        {
+          "id": "airport-2-05",
+          "role": "S",
+          "en": "Yes. You'll need to take your electronic devices and liquids out of your bag.",
+          "zh": "是的。您需要將電子裝置和液體從包包中取出。"
+        },
+        {
+          "id": "airport-2-06",
+          "role": "P",
+          "en": "Okay. Should I put them in a separate tray?",
+          "zh": "好的。我應該把它們放在另一個托盤裡嗎？"
+        },
+        {
+          "id": "airport-2-07",
+          "role": "S",
+          "en": "Yes, please. Do you have anything in your pockets?",
+          "zh": "是的，麻煩您。您的口袋裡有任何東西嗎？"
+        },
+        {
+          "id": "airport-2-08",
+          "role": "P",
+          "en": "Just my phone and some coins.",
+          "zh": "只有我的手機和一些硬幣。"
+        },
+        {
+          "id": "airport-2-09",
+          "role": "S",
+          "en": "Please put those in the tray as well.",
+          "zh": "請也將它們放進托盤裡。"
+        },
+        {
+          "id": "airport-2-10",
+          "role": "P",
+          "en": "All right. Is that everything?",
+          "zh": "好的。這樣就可以了嗎？"
+        },
+        {
+          "id": "airport-2-11",
+          "role": "S",
+          "en": "Yes. Please step through the metal detector.",
+          "zh": "是的。請通過金屬探測門。"
+        },
+        {
+          "id": "airport-2-12",
+          "role": "P",
+          "en": "Okay.",
+          "zh": "好的。"
+        },
+        {
+          "id": "airport-2-stage",
+          "kind": "stage",
+          "text": "安檢人員接著請乘客接受人體掃描，掃描儀發出警示。"
+        },
+        {
+          "id": "airport-2-13",
+          "role": "S",
+          "en": "It looks like you've set the body scanner off. Please come this way for a pat-down.",
+          "zh": "看來您觸發了人體掃描儀的警報。請到這邊接受搜身檢查。"
+        },
+        {
+          "id": "airport-2-14",
+          "role": "P",
+          "en": "Is there a problem?",
+          "zh": "有什麼問題嗎？"
+        },
+        {
+          "id": "airport-2-15",
+          "role": "S",
+          "en": "Don't worry. It's just an additional security check. Please raise your arms.",
+          "zh": "別擔心，這只是額外的安全檢查。請舉起您的雙手。"
+        },
+        {
+          "id": "airport-2-16",
+          "role": "P",
+          "en": "Sure.",
+          "zh": "好的。"
+        },
+        {
+          "id": "airport-2-17",
+          "role": "S",
+          "en": "Everything looks fine. You can collect your belongings now.",
+          "zh": "一切都沒問題。您現在可以拿取您的隨身物品了。"
+        },
+        {
+          "id": "airport-2-18",
+          "role": "P",
+          "en": "Thank you for your help.",
+          "zh": "謝謝您的幫忙。"
+        },
+        {
+          "id": "airport-2-19",
+          "role": "S",
+          "en": "You're welcome. Enjoy your flight!",
+          "zh": "不客氣，祝您旅途愉快！"
+        }
+      ]
+    }
+  ],
+  "terms": [
+    { "id": "airport-check-in", "en": "check in", "zh": "辦理登機手續" },
+    { "id": "airport-check-in-a-bag", "en": "check in a bag", "zh": "托運行李" },
+    { "id": "airport-boarding-pass", "en": "boarding pass", "zh": "登機證" },
+    { "id": "airport-boarding-gate", "en": "boarding gate", "zh": "登機門" },
+    { "id": "airport-departure", "en": "departure", "zh": "起飛、出發" },
+    { "id": "airport-final-destination", "en": "final destination", "zh": "最終目的地" },
+    { "id": "airport-layover", "en": "layover", "zh": "中途轉機停留" },
+    { "id": "airport-weight-limit", "en": "weight limit", "zh": "重量限制" },
+    { "id": "airport-scale", "en": "scale", "zh": "磅秤" },
+    { "id": "airport-window-seat", "en": "window seat", "zh": "靠窗座位" },
+    { "id": "airport-aisle-seat", "en": "aisle seat", "zh": "靠走道座位" },
+    { "id": "airport-security-checkpoint", "en": "security checkpoint", "zh": "安全檢查站" },
+    { "id": "airport-tray", "en": "tray", "zh": "托盤" },
+    { "id": "airport-take-off", "en": "take off", "zh": "脫下" },
+    { "id": "airport-take-out", "en": "take out", "zh": "取出" },
+    { "id": "airport-electronic-devices", "en": "electronic devices", "zh": "電子裝置" },
+    { "id": "airport-liquids", "en": "liquids", "zh": "液體" },
+    { "id": "airport-metal-detector", "en": "metal detector", "zh": "金屬探測門" },
+    { "id": "airport-body-scanner", "en": "body scanner", "zh": "人體掃描儀" },
+    { "id": "airport-set-off", "en": "set off", "zh": "觸發警報" },
+    { "id": "airport-pat-down", "en": "pat-down", "zh": "徒手搜身檢查" },
+    { "id": "airport-belongings", "en": "belongings", "zh": "個人隨身物品" }
+  ],
+  "patterns": [
+    {
+      "id": "airport-would-like",
+      "pattern": "I'd like to + 原形動詞",
+      "zh": "我想要做某件事情，比直接使用 I want to 更有禮貌。",
+      "examples": [
+        { "en": "I'd like to check in.", "zh": "我想辦理登機手續。" },
+        { "en": "I'd like to change my seat.", "zh": "我想更換座位。" },
+        { "en": "I'd like to check in my luggage.", "zh": "我想托運行李。" }
+      ]
+    },
+    {
+      "id": "airport-need-to",
+      "pattern": "Do I need to + 原形動詞？",
+      "zh": "我需要做某件事情嗎？",
+      "examples": [
+        { "en": "Do I need to take off my shoes?", "zh": "我需要脫鞋嗎？" },
+        { "en": "Do I need to take out my laptop?", "zh": "我需要拿出筆記型電腦嗎？" },
+        { "en": "Do I need to show my passport?", "zh": "我需要出示護照嗎？" }
+      ]
+    },
+    {
+      "id": "airport-could-have",
+      "pattern": "Could I have + 名詞？",
+      "zh": "請問我可以要某樣東西嗎？",
+      "examples": [
+        { "en": "Could I have a window seat?", "zh": "請問可以給我靠窗的座位嗎？" },
+        { "en": "Could I have an aisle seat?", "zh": "請問可以給我靠走道的座位嗎？" },
+        { "en": "Could I have a glass of water?", "zh": "請問可以給我一杯水嗎？" }
+      ]
+    }
+  ]
+}

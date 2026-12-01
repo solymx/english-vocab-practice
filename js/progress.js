@@ -166,3 +166,112 @@ export function savePrefs(prefs) {
     // Ignore storage failures; the current visit still keeps prefs in memory.
   }
 }
+
+const DIALOGUE_KEY = "evp.dialogue-progress.v1";
+let dialogueCache = null;
+
+function emptyDialogue() {
+  return { showZh: true, direction: "en-zh", scenes: {}, stats: {}, marked: {} };
+}
+
+function normalizeDialogue(parsed) {
+  const empty = emptyDialogue();
+  if (!parsed || typeof parsed !== "object") return empty;
+  const direction = ["en-zh", "zh-en", "mix"].includes(parsed.direction) ? parsed.direction : "en-zh";
+  const scenes = parsed.scenes && typeof parsed.scenes === "object" ? parsed.scenes : {};
+  const stats = parsed.stats && typeof parsed.stats === "object" ? parsed.stats : {};
+  const marked = parsed.marked && typeof parsed.marked === "object" ? parsed.marked : {};
+  return {
+    showZh: parsed.showZh !== false,
+    direction,
+    scenes,
+    stats,
+    marked,
+  };
+}
+
+function readDialogue() {
+  if (dialogueCache) return dialogueCache;
+  try {
+    const raw = localStorage.getItem(DIALOGUE_KEY);
+    dialogueCache = normalizeDialogue(raw ? JSON.parse(raw) : emptyDialogue());
+  } catch {
+    dialogueCache = emptyDialogue();
+  }
+  return dialogueCache;
+}
+
+function writeDialogue() {
+  try {
+    localStorage.setItem(DIALOGUE_KEY, JSON.stringify(readDialogue()));
+  } catch {
+    // Private mode can reject storage; keep the in-memory copy for this visit.
+  }
+}
+
+export function dialogueShowZh() {
+  return readDialogue().showZh;
+}
+
+export function setDialogueShowZh(showZh) {
+  readDialogue().showZh = Boolean(showZh);
+  writeDialogue();
+}
+
+export function dialogueDirection() {
+  return readDialogue().direction;
+}
+
+export function setDialogueDirection(direction) {
+  if (!["en-zh", "zh-en", "mix"].includes(direction)) return;
+  readDialogue().direction = direction;
+  writeDialogue();
+}
+
+export function dialogueScene(sceneId) {
+  const scene = readDialogue().scenes[sceneId];
+  const line = Number(scene?.line);
+  return {
+    roleId: typeof scene?.roleId === "string" ? scene.roleId : "",
+    line: Number.isFinite(line) && line >= 0 ? line : 0,
+  };
+}
+
+export function saveDialogueScene(sceneId, patch) {
+  const current = dialogueScene(sceneId);
+  readDialogue().scenes[sceneId] = {
+    roleId: typeof patch.roleId === "string" ? patch.roleId : current.roleId,
+    line: Number.isFinite(patch.line) && patch.line >= 0 ? patch.line : current.line,
+  };
+  writeDialogue();
+}
+
+export function getDialogueTermStat(termId) {
+  const stat = readDialogue().stats[termId];
+  return {
+    correct: Number(stat?.correct) || 0,
+    wrong: Number(stat?.wrong) || 0,
+  };
+}
+
+export function isDialogueTermMarked(termId) {
+  return Boolean(readDialogue().marked[termId]);
+}
+
+export function recordDialogueTerm(termId, correct) {
+  const progress = readDialogue();
+  const stat = progress.stats[termId] || { correct: 0, wrong: 0 };
+  if (correct) stat.correct += 1;
+  else stat.wrong += 1;
+  progress.stats[termId] = stat;
+  writeDialogue();
+  return stat;
+}
+
+export function toggleDialogueTermMarked(termId) {
+  const progress = readDialogue();
+  progress.marked[termId] = !progress.marked[termId];
+  if (!progress.marked[termId]) delete progress.marked[termId];
+  writeDialogue();
+  return Boolean(progress.marked[termId]);
+}
