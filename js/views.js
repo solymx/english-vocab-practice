@@ -161,7 +161,7 @@ function renderHome(vm) {
   const modes = ["cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz"];
   const cards = modes.map((mode, index) => {
     const copy = MODE_COPY[mode];
-    return `<a class="mode-card" href="#/${mode}" data-mode="${mode}">
+    return `<a class="mode-card" href="${escapeHtml((vm.modeHrefs && vm.modeHrefs[mode]) || `#/${mode}`)}" data-mode="${mode}">
       <span class="mode-index">${padNo(index + 1)}</span>
       <span>
         <strong>${copy.name}</strong>
@@ -499,9 +499,33 @@ function renderDialog() {
   </div>`;
 }
 
+function renderUnitHome(vm) {
+  const unit = vm.units.find((item) => item.id === vm.unitId);
+  const title = unit ? [unit.level, unit.title].filter(Boolean).join(" ") : "這個單元";
+  const modes = ["cards", "quiz", "spell", "listen", "cloze", "list", "phrase-cards", "phrase-quiz"];
+  const cards = modes.map((mode, index) => {
+    const copy = MODE_COPY[mode];
+    return `<a class="mode-card" href="${escapeHtml((vm.modeHrefs && vm.modeHrefs[mode]) || "#/")}">
+      <span class="mode-index">${padNo(index + 1)}</span>
+      <span><strong>${copy.name}</strong><small>${copy.blurb}</small></span>
+    </a>`;
+  }).join("");
+  return `${topbar(vm)}
+  <main class="stack">
+    <a class="back" href="#/">回首頁</a>
+    <section class="hero">
+      <p class="eyebrow">${escapeHtml(vm.eyebrow)}</p>
+      <h1>${escapeHtml(title)}</h1>
+      <p class="lede">${unit ? `${unit.count} 個單字` : "找不到這個單元。"}${vm.phraseCount ? `，${vm.phraseCount} 個片語。` : "。"}</p>
+    </section>
+    ${unit ? `<section class="mode-grid" aria-label="這個單元的練習">${cards}</section>` : ""}
+  </main>`;
+}
+
 export function renderApp(vm) {
   let body;
   if (vm.route === "home") body = renderHome(vm);
+  else if (vm.route === "unit") body = renderUnitHome(vm);
   else if (vm.route === "list") body = renderList(vm);
   else if (!vm.session) body = renderHome(vm);
   else if (vm.session.empty) body = renderEmpty(vm);

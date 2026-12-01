@@ -8,8 +8,11 @@ export function isSpeechSupported() {
     && typeof window.SpeechSynthesisUtterance === "function";
 }
 
+let voicesPrimed = false;
+
 export function primeVoices() {
-  if (!isSpeechSupported()) return;
+  if (!isSpeechSupported() || voicesPrimed) return;
+  voicesPrimed = true;
   window.speechSynthesis.getVoices();
   window.speechSynthesis.addEventListener("voiceschanged", () => {
     window.speechSynthesis.getVoices();
@@ -50,6 +53,7 @@ export function cancelSpeech() {
 
 export function speak(text, { rate = 0.92, voiceSlot = null } = {}) {
   if (!isSpeechSupported()) return false;
+  primeVoices();
   const spoken = String(text || "").trim();
   if (!spoken) return false;
   cancelSpeech();
@@ -72,6 +76,7 @@ export function speak(text, { rate = 0.92, voiceSlot = null } = {}) {
 
 export function speakSequence(items, { rate = 0.92, ondone } = {}) {
   if (!isSpeechSupported()) return false;
+  primeVoices();
   const list = (items || []).filter((item) => String(item?.text || "").trim());
   if (!list.length) return false;
   cancelSpeech();
