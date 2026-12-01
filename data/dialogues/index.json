@@ -4,6 +4,11 @@
       "id": "airport",
       "title": "機場",
       "file": "airport.json"
+    },
+    {
+      "id": "boarding",
+      "title": "登機",
+      "file": "boarding.json"
     }
   ]
 }

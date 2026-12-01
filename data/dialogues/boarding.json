@@ -1,0 +1,496 @@
+{
+  "id": "boarding",
+  "title": "登機",
+  "roles": [
+    {
+      "id": "P",
+      "name": "Passenger",
+      "zh": "乘客",
+      "label": "乘客",
+      "voice": 0
+    },
+    {
+      "id": "G",
+      "name": "Gate Agent",
+      "zh": "登機門工作人員",
+      "label": "登機門工作人員",
+      "voice": 1
+    },
+    {
+      "id": "F",
+      "name": "Flight Attendant",
+      "zh": "空服人員",
+      "label": "空服人員",
+      "voice": 2
+    },
+    {
+      "id": "A",
+      "name": "Announcement",
+      "zh": "廣播",
+      "label": "廣播",
+      "voice": 3,
+      "playable": false
+    }
+  ],
+  "parts": [
+    {
+      "id": "at-the-gate",
+      "title": "At the Boarding Gate",
+      "zh": "在登機門等候登機",
+      "lines": [
+        {
+          "id": "boarding-1-01",
+          "role": "A",
+          "en": "We will begin boarding zone two passengers and those traveling with small children shortly.",
+          "zh": "我們即將讓第二區及攜帶幼童的旅客開始登機。"
+        },
+        {
+          "id": "boarding-1-02",
+          "role": "P",
+          "en": "Excuse me, which boarding zone am I in?",
+          "zh": "不好意思，請問我是第幾區登機的旅客？"
+        },
+        {
+          "id": "boarding-1-03",
+          "role": "G",
+          "en": "May I see your boarding pass, please?",
+          "zh": "可以看一下您的登機證嗎？"
+        },
+        {
+          "id": "boarding-1-04",
+          "role": "P",
+          "en": "Sure. Here you go.",
+          "zh": "當然，給您。"
+        },
+        {
+          "id": "boarding-1-05",
+          "role": "G",
+          "en": "You're in zone three. Please wait until your zone is called.",
+          "zh": "您是第三區的旅客，請等候廣播通知您的區域登機。"
+        },
+        {
+          "id": "boarding-1-06",
+          "role": "P",
+          "en": "How long will it be before zone three can board?",
+          "zh": "第三區大概還要多久才能登機？"
+        },
+        {
+          "id": "boarding-1-07",
+          "role": "G",
+          "en": "In about five minutes. Please have your passport and boarding pass ready for inspection.",
+          "zh": "大約五分鐘。請準備好您的護照和登機證，以便檢查。"
+        },
+        {
+          "id": "boarding-1-08",
+          "role": "P",
+          "en": "All right. Thank you.",
+          "zh": "好的，謝謝。"
+        }
+      ]
+    },
+    {
+      "id": "final-call",
+      "title": "Final Boarding Call",
+      "zh": "最後登機廣播",
+      "lines": [
+        {
+          "id": "boarding-2-stage",
+          "kind": "stage",
+          "text": "乘客正在機場商店購物，突然聽到最後登機廣播。"
+        },
+        {
+          "id": "boarding-2-01",
+          "role": "A",
+          "en": "This is the final boarding call for flight MH2817 to Bangkok. Would all remaining passengers please make their way to gate A19?",
+          "zh": "這是飛往曼谷 MH2817 航班的最後登機廣播。請所有尚未登機的旅客前往 A19 登機門。"
+        },
+        {
+          "id": "boarding-2-02",
+          "role": "P",
+          "en": "Excuse me! Is it too late to board?",
+          "zh": "不好意思！現在登機還來得及嗎？"
+        },
+        {
+          "id": "boarding-2-03",
+          "role": "G",
+          "en": "You're just in time. May I see your passport and boarding pass?",
+          "zh": "您剛好趕上。可以看一下您的護照和登機證嗎？"
+        },
+        {
+          "id": "boarding-2-04",
+          "role": "P",
+          "en": "Here they are. I'm sorry I'm late.",
+          "zh": "都在這裡。很抱歉我遲到了。"
+        },
+        {
+          "id": "boarding-2-05",
+          "role": "G",
+          "en": "That's all right. Please proceed to the aircraft.",
+          "zh": "沒關係，請前往機艙登機。"
+        },
+        {
+          "id": "boarding-2-06",
+          "role": "P",
+          "en": "Thank you so much!",
+          "zh": "非常感謝！"
+        }
+      ]
+    },
+    {
+      "id": "finding-seat",
+      "title": "Getting on the Plane",
+      "zh": "進入機艙與尋找座位",
+      "lines": [
+        {
+          "id": "boarding-3-01",
+          "role": "F",
+          "en": "Good morning! Welcome aboard!",
+          "zh": "早安！歡迎登機！"
+        },
+        {
+          "id": "boarding-3-02",
+          "role": "P",
+          "en": "Good morning! Could you help me find my seat?",
+          "zh": "早安！可以幫我找一下我的座位嗎？"
+        },
+        {
+          "id": "boarding-3-03",
+          "role": "F",
+          "en": "Of course. What's your seat number?",
+          "zh": "當然可以。您的座位號碼是多少？"
+        },
+        {
+          "id": "boarding-3-04",
+          "role": "P",
+          "en": "My seat number is 24A.",
+          "zh": "我的座位號碼是 24A。"
+        },
+        {
+          "id": "boarding-3-05",
+          "role": "F",
+          "en": "It's a window seat on your left. Just go straight down the aisle.",
+          "zh": "那是您左手邊的靠窗座位，沿著走道直走就可以了。"
+        },
+        {
+          "id": "boarding-3-06",
+          "role": "P",
+          "en": "Thank you. Where should I put my carry-on luggage?",
+          "zh": "謝謝。我的隨身行李應該放在哪裡？"
+        },
+        {
+          "id": "boarding-3-07",
+          "role": "F",
+          "en": "Luggage must be stored in the overhead compartments or under the seat in front of you.",
+          "zh": "行李必須放在頭頂置物櫃或您前方的座位下方。"
+        },
+        {
+          "id": "boarding-3-08",
+          "role": "P",
+          "en": "The overhead compartment is full. Is there somewhere else I can put my bag?",
+          "zh": "頭頂置物櫃已經滿了，還有其他地方可以放我的行李嗎？"
+        },
+        {
+          "id": "boarding-3-09",
+          "role": "F",
+          "en": "Certainly. Let me help you find some space.",
+          "zh": "當然可以，讓我幫您找一些空間。"
+        },
+        {
+          "id": "boarding-3-10",
+          "role": "P",
+          "en": "I really appreciate your help.",
+          "zh": "非常感謝您的幫忙。"
+        },
+        {
+          "id": "boarding-3-11",
+          "role": "F",
+          "en": "You're welcome.",
+          "zh": "不客氣。"
+        }
+      ]
+    },
+    {
+      "id": "before-takeoff",
+      "title": "Before Takeoff",
+      "zh": "起飛前的安全示範",
+      "lines": [
+        {
+          "id": "boarding-4-01",
+          "role": "A",
+          "en": "Ladies and gentlemen, welcome aboard flight MH2817 to Bangkok.",
+          "zh": "各位女士、先生，歡迎搭乘飛往曼谷的 MH2817 航班。"
+        },
+        {
+          "id": "boarding-4-02",
+          "role": "A",
+          "en": "Please fasten your seat belts and make sure your seat backs and tray tables are in their upright positions.",
+          "zh": "請繫好安全帶，並確認您的椅背及餐桌板已收回直立位置。"
+        },
+        {
+          "id": "boarding-4-03",
+          "role": "A",
+          "en": "We would like to have your full attention while we demonstrate the safety features on board this aircraft.",
+          "zh": "在我們示範本架飛機的安全設施時，請您專心觀看。"
+        },
+        {
+          "id": "boarding-4-04",
+          "role": "P",
+          "en": "Excuse me, do I need to turn off my phone?",
+          "zh": "不好意思，我需要關閉手機嗎？"
+        },
+        {
+          "id": "boarding-4-05",
+          "role": "F",
+          "en": "You don't need to turn it off, but please switch it to airplane mode.",
+          "zh": "您不需要關機，但請將手機切換至飛航模式。"
+        },
+        {
+          "id": "boarding-4-06",
+          "role": "P",
+          "en": "Can I use my headphones during takeoff?",
+          "zh": "我可以在起飛時使用耳機嗎？"
+        },
+        {
+          "id": "boarding-4-07",
+          "role": "F",
+          "en": "Yes, but please pay attention to the safety demonstration first.",
+          "zh": "可以，但請先專心觀看安全示範。"
+        },
+        {
+          "id": "boarding-4-08",
+          "role": "P",
+          "en": "Okay. Thank you.",
+          "zh": "好的，謝謝。"
+        }
+      ]
+    },
+    {
+      "id": "in-flight",
+      "title": "In-flight Service",
+      "zh": "機上服務",
+      "lines": [
+        {
+          "id": "boarding-5-01",
+          "role": "F",
+          "en": "Excuse me, would you like something to drink?",
+          "zh": "不好意思，請問您想喝點什麼嗎？"
+        },
+        {
+          "id": "boarding-5-02",
+          "role": "P",
+          "en": "Could I have a glass of water, please?",
+          "zh": "可以給我一杯水嗎？"
+        },
+        {
+          "id": "boarding-5-03",
+          "role": "F",
+          "en": "Certainly. Here you are.",
+          "zh": "當然可以，請慢用。"
+        },
+        {
+          "id": "boarding-5-04",
+          "role": "P",
+          "en": "Thank you. Do you have any eye masks or blankets?",
+          "zh": "謝謝。你們有眼罩或毯子嗎？"
+        },
+        {
+          "id": "boarding-5-05",
+          "role": "F",
+          "en": "Yes, we do. Would you like both?",
+          "zh": "有的，您兩樣都需要嗎？"
+        },
+        {
+          "id": "boarding-5-06",
+          "role": "P",
+          "en": "Yes, please. It's a little cold in here, and I'd like to get some sleep.",
+          "zh": "是的，麻煩您。這裡有點冷，而且我想睡一下。"
+        },
+        {
+          "id": "boarding-5-07",
+          "role": "F",
+          "en": "Of course. I'll bring them to you shortly.",
+          "zh": "當然可以，我稍後就拿給您。"
+        },
+        {
+          "id": "boarding-5-08",
+          "role": "P",
+          "en": "Could I also have a pillow, please?",
+          "zh": "也可以給我一個枕頭嗎？"
+        },
+        {
+          "id": "boarding-5-09",
+          "role": "F",
+          "en": "Certainly. Is there anything else you need?",
+          "zh": "當然可以，您還需要其他東西嗎？"
+        },
+        {
+          "id": "boarding-5-10",
+          "role": "P",
+          "en": "No, that's all. Thank you very much.",
+          "zh": "不用了，這樣就可以了，非常感謝。"
+        },
+        {
+          "id": "boarding-5-11",
+          "role": "F",
+          "en": "My pleasure. Enjoy your flight!",
+          "zh": "很樂意為您服務，祝您旅途愉快！"
+        }
+      ]
+    },
+    {
+      "id": "duty-free",
+      "title": "Duty-free Shopping",
+      "zh": "機上免稅購物",
+      "lines": [
+        {
+          "id": "boarding-6-01",
+          "role": "A",
+          "en": "We have a wide range of duty-free products available during the flight today. If you'd like to make a purchase, please inform a flight attendant.",
+          "zh": "我們在今天的航班上提供各種免稅商品。如果您想購買，請告知空服人員。"
+        },
+        {
+          "id": "boarding-6-02",
+          "role": "P",
+          "en": "Excuse me, may I see the duty-free catalog?",
+          "zh": "不好意思，可以給我看一下免稅商品目錄嗎？"
+        },
+        {
+          "id": "boarding-6-03",
+          "role": "F",
+          "en": "Of course. Here you are.",
+          "zh": "當然可以，給您。"
+        },
+        {
+          "id": "boarding-6-04",
+          "role": "P",
+          "en": "How much is this perfume?",
+          "zh": "這瓶香水多少錢？"
+        },
+        {
+          "id": "boarding-6-05",
+          "role": "F",
+          "en": "It's 65 US dollars.",
+          "zh": "六十五美元。"
+        },
+        {
+          "id": "boarding-6-06",
+          "role": "P",
+          "en": "Can I pay by credit card?",
+          "zh": "我可以用信用卡付款嗎？"
+        },
+        {
+          "id": "boarding-6-07",
+          "role": "F",
+          "en": "Yes, we accept most major credit cards.",
+          "zh": "可以，我們接受大多數主要的信用卡。"
+        },
+        {
+          "id": "boarding-6-08",
+          "role": "P",
+          "en": "Great. I'll take one, please.",
+          "zh": "太好了，我要買一個，麻煩您。"
+        },
+        {
+          "id": "boarding-6-09",
+          "role": "F",
+          "en": "Certainly. I'll get one for you.",
+          "zh": "當然可以，我去幫您拿一個。"
+        },
+        {
+          "id": "boarding-6-10",
+          "role": "P",
+          "en": "Thank you!",
+          "zh": "謝謝！"
+        }
+      ]
+    }
+  ],
+  "terms": [
+    { "id": "boarding-board", "en": "board", "zh": "登機" },
+    { "id": "boarding-boarding-zone", "en": "boarding zone", "zh": "登機分區" },
+    { "id": "boarding-boarding-gate", "en": "boarding gate", "zh": "登機門" },
+    { "id": "boarding-final-boarding-call", "en": "final boarding call", "zh": "最後登機廣播" },
+    { "id": "boarding-remaining-passengers", "en": "remaining passengers", "zh": "尚未登機的旅客" },
+    { "id": "boarding-make-ones-way-to", "en": "make one's way to", "zh": "前往某個地方" },
+    { "id": "boarding-shortly", "en": "shortly", "zh": "即將、稍後" },
+    { "id": "boarding-inspection", "en": "inspection", "zh": "檢查" },
+    { "id": "boarding-proceed-to", "en": "proceed to", "zh": "前往" },
+    { "id": "boarding-aircraft", "en": "aircraft", "zh": "航空器、飛機" },
+    { "id": "boarding-welcome-aboard", "en": "welcome aboard", "zh": "歡迎登機" },
+    { "id": "boarding-aisle", "en": "aisle", "zh": "走道" },
+    { "id": "boarding-carry-on-luggage", "en": "carry-on luggage", "zh": "隨身行李" },
+    { "id": "boarding-overhead-compartment", "en": "overhead compartment", "zh": "頭頂行李置物櫃" },
+    { "id": "boarding-takeoff", "en": "takeoff", "zh": "起飛" },
+    { "id": "boarding-fasten-your-seat-belt", "en": "fasten your seat belt", "zh": "繫好安全帶" },
+    { "id": "boarding-tray-table", "en": "tray table", "zh": "餐桌板" },
+    { "id": "boarding-upright-position", "en": "upright position", "zh": "直立位置" },
+    { "id": "boarding-full-attention", "en": "full attention", "zh": "全神貫注" },
+    { "id": "boarding-demonstrate", "en": "demonstrate", "zh": "示範" },
+    { "id": "boarding-safety-features", "en": "safety features", "zh": "安全設施" },
+    { "id": "boarding-airplane-mode", "en": "airplane mode", "zh": "飛航模式" },
+    { "id": "boarding-flight-attendant", "en": "flight attendant", "zh": "空服人員" },
+    { "id": "boarding-in-flight-service", "en": "in-flight service", "zh": "機上服務" },
+    { "id": "boarding-eye-mask", "en": "eye mask", "zh": "眼罩" },
+    { "id": "boarding-blanket", "en": "blanket", "zh": "毯子" },
+    { "id": "boarding-pillow", "en": "pillow", "zh": "枕頭" },
+    { "id": "boarding-duty-free", "en": "duty-free", "zh": "免稅的" },
+    { "id": "boarding-a-wide-range-of", "en": "a wide range of", "zh": "各式各樣的" },
+    { "id": "boarding-make-a-purchase", "en": "make a purchase", "zh": "購買商品" },
+    { "id": "boarding-inform", "en": "inform", "zh": "告知、通知" },
+    { "id": "boarding-catalog", "en": "catalog", "zh": "商品目錄" }
+  ],
+  "patterns": [
+    {
+      "id": "boarding-have-ready",
+      "pattern": "Please have ... ready for ...",
+      "zh": "請將某樣東西準備好，以便進行某件事情。",
+      "examples": [
+        { "en": "Please have your passport ready for inspection.", "zh": "請準備好您的護照，以便檢查。" },
+        { "en": "Please have your boarding pass ready for boarding.", "zh": "請準備好您的登機證，以便登機。" },
+        { "en": "Please have your documents ready for verification.", "zh": "請準備好您的文件，以便查驗。" }
+      ]
+    },
+    {
+      "id": "boarding-would-you-like",
+      "pattern": "Would you like ...?",
+      "zh": "您想要……嗎？通常是服務人員詢問顧客時使用的禮貌句型。",
+      "examples": [
+        { "en": "Would you like something to drink?", "zh": "您想喝點什麼嗎？" },
+        { "en": "Would you like some more water?", "zh": "您想再喝一些水嗎？" },
+        { "en": "Would you like chicken or beef?", "zh": "您想要雞肉還是牛肉？" }
+      ]
+    },
+    {
+      "id": "boarding-could-i-have",
+      "pattern": "Could I have ...?",
+      "zh": "可以給我……嗎？在飛機上非常實用的句型。",
+      "examples": [
+        { "en": "Could I have a blanket, please?", "zh": "可以給我一條毯子嗎？" },
+        { "en": "Could I have a pillow, please?", "zh": "可以給我一個枕頭嗎？" },
+        { "en": "Could I have another cup of coffee, please?", "zh": "可以再給我一杯咖啡嗎？" },
+        { "en": "Could I have some hot water, please?", "zh": "可以給我一些熱水嗎？" }
+      ]
+    },
+    {
+      "id": "boarding-do-you-have",
+      "pattern": "Do you have any ...?",
+      "zh": "請問你們有……嗎？",
+      "examples": [
+        { "en": "Do you have any eye masks?", "zh": "請問你們有眼罩嗎？" },
+        { "en": "Do you have any vegetarian meals?", "zh": "請問你們有素食餐點嗎？" },
+        { "en": "Do you have any earplugs?", "zh": "請問你們有耳塞嗎？" },
+        { "en": "Do you have any extra blankets?", "zh": "請問你們有多的毯子嗎？" }
+      ]
+    },
+    {
+      "id": "boarding-ill-take",
+      "pattern": "I'll take ...",
+      "zh": "我就要這個了。購物時決定購買商品的常用句型。",
+      "examples": [
+        { "en": "I'll take one, please.", "zh": "我要買一個，麻煩您。" },
+        { "en": "I'll take this one.", "zh": "我要這個。" },
+        { "en": "I'll take two of these.", "zh": "這個我要兩個。" }
+      ]
+    }
+  ]
+}

@@ -29,6 +29,7 @@ function normalizeRole(role, index, file) {
     zh: requireText(role.zh, label),
     label: typeof role.label === "string" && role.label.trim() ? role.label : role.zh,
     voice: Number.isInteger(role.voice) && role.voice >= 0 ? role.voice : index,
+    playable: role.playable !== false,
   };
 }
 
